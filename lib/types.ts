@@ -1,5 +1,6 @@
 export type Product = {
   id: string
+  product_number?: number
   title: string
   description: string
   price: number

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server"
+import { parseProductNumber, productSearchFilter } from "@/lib/product-code"
 import { matchingCategories, type Product } from "@/lib/types"
 
 const PAGE_SIZE = 20
@@ -17,14 +18,15 @@ export async function getCatalog({ search = "", category = "Semua", page = 1 }: 
   const from = (page - 1) * PAGE_SIZE
   if (demo) {
     const products: Product[] = demoItems.map(([title, category, image, price, description], index) => ({
-      id: image, title, category, price, description, image_url: `/editorial/${image}.webp`,
+      id: image, product_number: index + 1, title, category, price, description, image_url: `/editorial/${image}.webp`,
       shopee_url: `https://shopee.co.id/search?keyword=${encodeURIComponent(title)}`,
       tiktok_url: null, others_url: null, review_url: null,
       created_at: "2026-12-02T00:00:00Z", is_featured: index === 0,
     }))
     const filtered = products.filter((product) =>
       (category === "Semua" || product.category === category) &&
-      [product.title, product.description].some((value) => value.toLowerCase().includes(search.toLowerCase())),
+      (product.product_number === parseProductNumber(search) ||
+        [product.title, product.description].some((value) => value.toLowerCase().includes(search.trim().toLowerCase()))),
     )
     return { products: filtered.slice(from, from + PAGE_SIZE), total: filtered.length, demo, failed: false }
   }
@@ -36,10 +38,7 @@ export async function getCatalog({ search = "", category = "Semua", page = 1 }: 
       .range(from, from + PAGE_SIZE - 1)
 
     if (category !== "Semua") query = query.in("category", matchingCategories(category))
-    if (search) {
-      const literal = search.replace(/([\\%_])/g, "\\$1").replace(/"/g, '\\"')
-      query = query.or(`title.ilike."%${literal}%",description.ilike."%${literal}%"`)
-    }
+    if (search.trim()) query = query.or(productSearchFilter(search))
     const { data, count, error } = await query
     if (error) throw error
     return { products: (data ?? []) as Product[], total: count ?? 0, demo, failed: false }

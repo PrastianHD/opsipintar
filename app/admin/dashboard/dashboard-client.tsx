@@ -7,6 +7,7 @@ import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
 import { externalUrl } from "@/lib/catalog-links"
 import { priceFormat } from "@/lib/price"
+import { parseProductNumber, productCode } from "@/lib/product-code"
 import { sanitizeImageUrl } from "@/lib/image-url"
 import type { Product } from "@/lib/types"
 import {
@@ -27,8 +28,9 @@ export function DashboardClient({ initialProducts }: { initialProducts: Product[
   const [isPending, startTransition] = useTransition()
 
   const filtered = products.filter(p =>
-    p.title.toLowerCase().includes(search.toLowerCase()) ||
-    p.category.toLowerCase().includes(search.toLowerCase())
+    p.product_number === parseProductNumber(search) ||
+    p.title.toLowerCase().includes(search.trim().toLowerCase()) ||
+    p.category.toLowerCase().includes(search.trim().toLowerCase())
   )
 
   async function handleDelete(product: Product) {
@@ -88,8 +90,8 @@ export function DashboardClient({ initialProducts }: { initialProducts: Product[
       <div className="relative mb-4">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
         <input
-          type="search" aria-label="Cari produk atau kategori"
-          placeholder="Cari produk atau kategori..."
+          type="search" aria-label="Cari kode, nama produk, atau kategori"
+          placeholder="Cari OP-002, nama produk, atau kategori..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-white text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/15 transition-all"
@@ -149,6 +151,7 @@ export function DashboardClient({ initialProducts }: { initialProducts: Product[
                             )}
                           </div>
                           <div className="min-w-0">
+                            {productCode(product.product_number) && <p className="text-xs font-bold text-navy select-all">{productCode(product.product_number)}</p>}
                             <p className="font-heading font-semibold text-foreground text-sm line-clamp-1">{product.title}</p>
                             <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1 sm:hidden">
                               {product.category} · {priceFormat.format(product.price)}

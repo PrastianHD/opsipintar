@@ -4,6 +4,7 @@ import { ArrowUpRight, ShoppingBag, X } from "lucide-react"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { ProductPhoto } from "@/components/product-photo"
 import { priceFormat } from "@/lib/price"
+import { productCode } from "@/lib/product-code"
 import { externalUrl } from "@/lib/catalog-links"
 import { displayCategory, type Product } from "@/lib/types"
 
@@ -28,6 +29,7 @@ export function ProductModal({
           <ProductPhoto url={product.image_url} title={product.title} sizes="(max-width: 640px) 90vw, 360px" />
         </div>
         <div className="product-dialog-body">
+          {productCode(product.product_number) && <p className="product-category"><strong>{productCode(product.product_number)}</strong></p>}
           <p className="product-category">{displayCategory(product.category)}</p>
           <DialogTitle className="product-dialog-title">{product.title}</DialogTitle>
           <p className="product-price">{priceFormat.format(product.price)}</p>

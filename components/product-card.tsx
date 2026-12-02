@@ -6,6 +6,7 @@ import { ProductModal } from "@/components/product-modal"
 import { ProductPhoto } from "@/components/product-photo"
 import { externalUrl } from "@/lib/catalog-links"
 import { priceFormat } from "@/lib/price"
+import { productCode } from "@/lib/product-code"
 import { displayCategory, type Product } from "@/lib/types"
 
 export function ProductCard({ product, demo }: { product: Product; demo: boolean }) {
@@ -25,6 +26,7 @@ export function ProductCard({ product, demo }: { product: Product; demo: boolean
         <span className="product-open"><ArrowUpRight size={17} aria-hidden="true" /></span>
       </button>
       <div className="product-body">
+        {productCode(product.product_number) && <p className="product-category"><strong>{productCode(product.product_number)}</strong></p>}
         <p className="product-category">{displayCategory(product.category)}</p>
         <h3><button type="button" onClick={showDetails}>{product.title}</button></h3>
         <p className="product-price">{priceFormat.format(product.price)}</p>

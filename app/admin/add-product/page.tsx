@@ -198,7 +198,7 @@ export default function AddProductPage() {
         </Link>
         <div>
           <h1 className="admin-page-title">Tambah Produk</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">Masukkan detail produk yang akan ditampilkan di katalog.</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Kode OP otomatis dibuat setelah produk disimpan. Lihat kodenya di daftar produk.</p>
         </div>
       </div>
 

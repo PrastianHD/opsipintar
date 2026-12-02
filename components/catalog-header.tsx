@@ -10,7 +10,7 @@ export function CatalogHeader({ search, category }: { search: string; category: 
         <Link href="/" className="brand-link"><Brand /></Link>
         <form action="/#katalog" className="catalog-search" role="search">
           <Search size={18} aria-hidden="true" />
-          <input key={search} type="search" name="q" defaultValue={search} placeholder="Cari produk pilihan…" aria-label="Cari produk" maxLength={120} />
+          <input key={search} type="search" name="q" defaultValue={search} placeholder="Ketik OP-002, 002, atau nama produk…" aria-label="Cari berdasarkan kode atau nama produk" maxLength={120} />
           {category !== "Semua" && <input type="hidden" name="category" value={category} />}
           <button type="submit">Cari</button>
         </form>
