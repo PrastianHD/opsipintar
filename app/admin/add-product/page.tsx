@@ -20,7 +20,6 @@ type SaveStatus = "idle" | "uploading" | "saving" | "done" | "error"
 export default function AddProductPage() {
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const supabase = createClient()
 
   // Auto-fill state
   const [shopeeInputUrl, setShopeeInputUrl] = useState("")
@@ -32,7 +31,7 @@ export default function AddProductPage() {
     title: "",
     description: "",
     price: "",
-    category: "Opsi Viral",
+    category: "Viral",
     shopee_url: "",
     tiktok_url: "",
     others_url: "",
@@ -56,11 +55,11 @@ export default function AddProductPage() {
 
   // ── Mapping kategori n8n → CATEGORIES website ─────────────────────────────
   function mapCategory(raw?: string): string {
-    if (!raw) return "Opsi Viral"
+    if (!raw) return "Viral"
     const lower = raw.toLowerCase()
-    if (lower.includes("gadget") || lower.includes("elektronik")) return "Opsi Gadget"
+    if (lower.includes("gadget") || lower.includes("elektronik")) return "Gadget"
     if (lower.includes("fashion") || lower.includes("pakaian")) return "Opsi Fashion"
-    if (lower.includes("rumah") || lower.includes("home") || lower.includes("living")) return "Opsi Rumah"
+    if (lower.includes("rumah") || lower.includes("home") || lower.includes("living")) return "Rumah"
     return "Opsi Lainnya"
   }
 
@@ -132,6 +131,7 @@ export default function AddProductPage() {
     setSaveError(null)
 
     try {
+      const supabase = createClient()
       let finalImageUrl: string | null = null
 
       if (imageFile) {
@@ -188,17 +188,17 @@ export default function AddProductPage() {
   const isDone   = saveStatus === "done"
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="admin-editor">
 
       {/* Header */}
       <div className="flex items-center gap-4 mb-8">
-        <Link href="/admin/dashboard"
+        <Link href="/admin/dashboard" aria-label="Kembali ke daftar produk"
           className="flex items-center justify-center size-9 rounded-xl border border-border bg-white text-muted-foreground hover:text-foreground hover:bg-muted transition-all shadow-sm">
           <ArrowLeft className="size-4" />
         </Link>
         <div>
-          <h1 className="font-heading font-black text-xl text-navy">Tambah Produk</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">Isi manual atau auto-fill dari URL Shopee</p>
+          <h1 className="admin-page-title">Tambah Produk</h1>
+          <p className="text-xs text-muted-foreground mt-0.5">Masukkan detail produk yang akan ditampilkan di katalog.</p>
         </div>
       </div>
 
@@ -208,16 +208,16 @@ export default function AddProductPage() {
         <div className="relative">
           <div className="flex items-center gap-2 mb-1">
             <Wand2 className="size-4 text-gold" />
-            <p className="font-heading font-bold text-sm">Auto-fill dari URL Shopee</p>
+            <p className="font-heading font-bold text-sm">Isi otomatis dari Shopee</p>
           </div>
           <p className="text-xs mb-4" style={{ color: 'rgba(255,255,255,0.5)' }}>
-            Paste link produk → AI otomatis isi judul, harga, deskripsi, kategori, dan foto ke Supabase.
+            Tempel tautan Shopee untuk mengisi detail produk. Periksa hasilnya sebelum menyimpan.
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
               <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 pointer-events-none" style={{ color: 'rgba(255,255,255,0.3)' }} />
               <input
-                type="url"
+                type="url" aria-label="Tautan produk Shopee"
                 value={shopeeInputUrl}
                 onChange={e => setShopeeInputUrl(e.target.value)}
                 onKeyDown={e => e.key === "Enter" && (e.preventDefault(), handleAutoFill())}
@@ -234,7 +234,7 @@ export default function AddProductPage() {
             >
               {autoFillStatus === "loading"
                 ? <><Loader2 className="size-4 animate-spin" /> Memproses...</>
-                : <><Wand2 className="size-4" /> Auto Fill</>
+                : <><Wand2 className="size-4" /> Isi otomatis</>
               }
             </button>
           </div>
@@ -263,22 +263,22 @@ export default function AddProductPage() {
               <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3">Informasi Produk</h2>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Nama Produk *</label>
-                <input type="text" value={form.title} onChange={e => update("title", e.target.value)}
-                  placeholder="Nama produk tanpa spam SEO..." required
+                <label htmlFor="editor-title" className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Nama Produk *</label>
+                <input id="editor-title" type="text" value={form.title} onChange={e => update("title", e.target.value)}
+                  placeholder="Contoh: Tumbler Insulasi 1 L" required
                   className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/15 transition-all" />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Harga (IDR) *</label>
-                  <input type="number" value={form.price} onChange={e => update("price", e.target.value)}
+                  <label htmlFor="editor-price" className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Harga (IDR) *</label>
+                  <input id="editor-price" type="number" value={form.price} onChange={e => update("price", e.target.value)}
                     placeholder="150000" required min="0"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/15 transition-all" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Kategori *</label>
-                  <select value={form.category} onChange={e => update("category", e.target.value)}
+                  <label htmlFor="editor-category" className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Kategori *</label>
+                  <select id="editor-category" value={form.category} onChange={e => update("category", e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm bg-white focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/15 transition-all">
                     {CATEGORIES.filter(c => c !== "Semua").map(cat => (
                       <option key={cat} value={cat}>{cat}</option>
@@ -288,8 +288,8 @@ export default function AddProductPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Deskripsi *</label>
-                <textarea value={form.description} onChange={e => update("description", e.target.value)}
+                <label htmlFor="editor-description" className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Deskripsi *</label>
+                <textarea id="editor-description" value={form.description} onChange={e => update("description", e.target.value)}
                   placeholder="Deskripsi singkat dan menarik..." required rows={4}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/15 transition-all resize-none" />
               </div>
@@ -297,7 +297,7 @@ export default function AddProductPage() {
 
             {/* Links */}
             <div className="bg-white rounded-2xl border border-border p-5 shadow-sm space-y-4">
-              <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3">Link Marketplace & Review</h2>
+              <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3">Tautan marketplace dan ulasan</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[
                   { key: "shopee_url",  label: "Shopee URL",          placeholder: "https://shope.ee/..." },
@@ -306,8 +306,8 @@ export default function AddProductPage() {
                   { key: "review_url",  label: "Review / Video URL",  placeholder: "https://youtube.com/..." },
                 ].map(({ key, label, placeholder }) => (
                   <div key={key}>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">{label}</label>
-                    <input type="url" value={form[key as keyof typeof form] as string}
+                    <label htmlFor={key} className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">{label}</label>
+                    <input id={key} type="url" value={form[key as keyof typeof form] as string}
                       onChange={e => update(key, e.target.value)} placeholder={placeholder}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/15 transition-all" />
                   </div>
@@ -321,7 +321,7 @@ export default function AddProductPage() {
 
             {/* Image */}
             <div className="bg-white rounded-2xl border border-border p-5 shadow-sm">
-              <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3 mb-4">Foto Produk</h2>
+              <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3 mb-4">Foto produk</h2>
               <div
                 className="relative aspect-square rounded-xl border-2 border-dashed border-border bg-muted/30 flex flex-col items-center justify-center overflow-hidden cursor-pointer hover:bg-muted/50 transition-all"
                 onClick={() => !imagePreview && fileInputRef.current?.click()}
@@ -343,8 +343,8 @@ export default function AddProductPage() {
                 ) : (
                   <div className="flex flex-col items-center gap-2 text-center p-4">
                     <Upload className="size-8 text-muted-foreground/40" />
-                    <p className="text-xs font-medium text-muted-foreground">Klik untuk upload</p>
-                    <p className="text-[10px] text-muted-foreground/60">atau auto-fill dari URL di atas</p>
+                    <p className="text-xs font-medium text-muted-foreground">Pilih foto</p>
+                    <p className="text-[10px] text-muted-foreground/60">Atau isi otomatis dari tautan Shopee.</p>
                   </div>
                 )}
                 <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
@@ -359,12 +359,12 @@ export default function AddProductPage() {
 
             {/* Badges */}
             <div className="bg-white rounded-2xl border border-border p-5 shadow-sm space-y-3">
-              <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3">Badge</h2>
+              <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3">Penanda produk</h2>
               {[
-                { key: "is_trending", label: "🔥 Trending", desc: "Badge merah di card" },
-                { key: "is_featured", label: "⭐ Featured",  desc: "Badge gold, card lebih besar" },
+                { key: "is_trending", label: "Sedang populer", desc: "Tandai produk yang sedang diminati." },
+                { key: "is_featured", label: "Pilihan kurator",  desc: "Tandai rekomendasi unggulan." },
               ].map(({ key, label, desc }) => (
-                <button type="button" key={key}
+                <button type="button" key={key} aria-pressed={Boolean(form[key as keyof typeof form])}
                   onClick={() => update(key, !(form[key as keyof typeof form] as boolean))}
                   className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all text-left ${
                     form[key as keyof typeof form]

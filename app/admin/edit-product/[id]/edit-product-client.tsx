@@ -139,13 +139,13 @@ export default function EditProductClient({ product }: { product: Product }) {
 
       {/* Header */}
       <div className="flex items-center gap-4 mb-8">
-        <Link href="/admin/dashboard"
+        <Link href="/admin/dashboard" aria-label="Kembali ke daftar produk"
           className="flex items-center justify-center size-9 rounded-xl border border-border bg-white text-muted-foreground hover:text-foreground hover:bg-muted transition-all shadow-sm">
           <ArrowLeft className="size-4" />
         </Link>
         <div>
-          <h1 className="font-heading font-black text-xl text-navy">Edit Produk</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">Update detail produk Opsi Pintar</p>
+          <h1 className="admin-page-title">Edit Produk</h1>
+          <p className="text-xs text-muted-foreground mt-0.5">Perbarui detail yang tampil di katalog.</p>
         </div>
       </div>
 
@@ -159,30 +159,30 @@ export default function EditProductClient({ product }: { product: Product }) {
             <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3">Informasi Utama</h2>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Nama Produk *</label>
-              <input type="text" value={formData.title}
+              <label htmlFor="editor-title" className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Nama Produk *</label>
+              <input id="editor-title" type="text" value={formData.title}
                 onChange={e => setFormData({ ...formData, title: e.target.value })}
                 required className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/15 transition-all" />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Harga (IDR) *</label>
-                <input type="number" value={formData.price}
+                <label htmlFor="editor-price" className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Harga (IDR) *</label>
+                <input id="editor-price" type="number" value={formData.price}
                   onChange={e => setFormData({ ...formData, price: e.target.value })}
                   required className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/15 transition-all" />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Kategori *</label>
-                <input value={formData.category}
+                <label htmlFor="editor-category" className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Kategori *</label>
+                <input id="editor-category" value={formData.category}
                   onChange={e => setFormData({ ...formData, category: e.target.value })}
                   required className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/15 transition-all" />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Deskripsi *</label>
-              <textarea value={formData.description}
+              <label htmlFor="editor-description" className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Deskripsi *</label>
+              <textarea id="editor-description" value={formData.description}
                 onChange={e => setFormData({ ...formData, description: e.target.value })}
                 rows={5} required
                 className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/15 transition-all resize-none" />
@@ -191,7 +191,7 @@ export default function EditProductClient({ product }: { product: Product }) {
 
           {/* Links */}
           <div className="bg-white rounded-2xl border border-border p-5 shadow-sm space-y-4">
-            <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3">Link Afiliasi & Review</h2>
+            <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3">Tautan afiliasi dan ulasan</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
                 { key: "shopee_url",  icon: ShoppingBag, label: "Shopee",        placeholder: "https://shope.ee/..." },
@@ -200,10 +200,10 @@ export default function EditProductClient({ product }: { product: Product }) {
                 { key: "review_url",  icon: Video,       label: "Review / Video", placeholder: "https://youtube.com/..." },
               ].map(({ key, icon: Icon, label, placeholder }) => (
                 <div key={key}>
-                  <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                  <label htmlFor={key} className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                     <Icon className="size-3.5" /> {label}
                   </label>
-                  <input type="url" value={formData[key as keyof typeof formData] as string}
+                  <input id={key} type="url" value={formData[key as keyof typeof formData] as string}
                     onChange={e => setFormData({ ...formData, [key]: e.target.value })}
                     placeholder={placeholder}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/15 transition-all" />
@@ -218,7 +218,7 @@ export default function EditProductClient({ product }: { product: Product }) {
 
           {/* Image panel */}
           <div className="bg-white rounded-2xl border border-border p-5 shadow-sm">
-            <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3 mb-4">Foto Produk</h2>
+            <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3 mb-4">Foto produk</h2>
 
             {/* Image preview */}
             <div
@@ -240,7 +240,7 @@ export default function EditProductClient({ product }: { product: Product }) {
               ) : (
                 <div className="flex flex-col items-center gap-2 text-center p-4">
                   <ImageIcon className="size-8 text-muted-foreground/40" />
-                  <p className="text-xs font-medium text-muted-foreground">Klik untuk upload</p>
+                  <p className="text-xs font-medium text-muted-foreground">Pilih foto</p>
                 </div>
               )}
               <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleImageChange} />
@@ -249,7 +249,7 @@ export default function EditProductClient({ product }: { product: Product }) {
             {/* Manual upload button */}
             <button type="button" onClick={() => fileInputRef.current?.click()}
               className="w-full mt-3 py-2 flex items-center justify-center gap-1.5 text-xs font-semibold text-muted-foreground border border-border rounded-xl hover:bg-muted transition-colors">
-              <Upload className="size-3.5" /> Upload manual
+              <Upload className="size-3.5" /> Ganti foto
             </button>
 
             {/* ── AI EDIT IMAGE BUTTON ── */}
@@ -304,12 +304,12 @@ export default function EditProductClient({ product }: { product: Product }) {
 
           {/* Badges */}
           <div className="bg-white rounded-2xl border border-border p-5 shadow-sm space-y-3">
-            <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3">Badge & Status</h2>
+            <h2 className="font-heading font-bold text-sm text-navy border-b border-border pb-3">Penanda produk</h2>
             {[
-              { key: "is_trending", icon: Flame, iconClass: "text-orange-500", label: "Trending 🔥", desc: "Badge merah di card" },
-              { key: "is_featured", icon: Star,  iconClass: "text-yellow-500", label: "Featured ⭐", desc: "Badge gold, card lebih besar" },
+              { key: "is_trending", icon: Flame, iconClass: "text-orange-500", label: "Sedang populer", desc: "Tandai produk yang sedang diminati." },
+              { key: "is_featured", icon: Star,  iconClass: "text-yellow-500", label: "Pilihan kurator", desc: "Tandai rekomendasi unggulan." },
             ].map(({ key, icon: Icon, iconClass, label, desc }) => (
-              <button type="button" key={key}
+              <button type="button" key={key} aria-pressed={Boolean(formData[key as keyof typeof formData])}
                 onClick={() => setFormData({ ...formData, [key]: !formData[key as keyof typeof formData] })}
                 className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all text-left ${
                   formData[key as keyof typeof formData]

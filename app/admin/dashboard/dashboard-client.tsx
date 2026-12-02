@@ -5,16 +5,14 @@ import { useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
+import { externalUrl } from "@/lib/catalog-links"
+import { priceFormat } from "@/lib/price"
 import { sanitizeImageUrl } from "@/lib/image-url"
 import type { Product } from "@/lib/types"
 import {
   PlusCircle, Pencil, Trash2, Search, Package, AlertTriangle,
-  MoreVertical, ExternalLink, ShoppingBag
+  ExternalLink, ShoppingBag, Layers3, CalendarDays
 } from "lucide-react"
-
-function formatRupiah(amount: number) {
-  return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(amount)
-}
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
@@ -27,7 +25,6 @@ export function DashboardClient({ initialProducts }: { initialProducts: Product[
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<Product | null>(null)
   const [isPending, startTransition] = useTransition()
-  const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
 
   const filtered = products.filter(p =>
     p.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -56,9 +53,9 @@ export function DashboardClient({ initialProducts }: { initialProducts: Product[
   }
 
   const stats = [
-    { label: "Total Produk", value: products.length, color: "text-white" },
-    { label: "Kategori Aktif", value: [...new Set(products.map(p => p.category))].length, color: "text-gold" },
-    { label: "Produk Terbaru", value: products.slice(0,3).length > 0 ? formatDate(products[0]?.created_at) : "-", color: "text-white", small: true },
+    { label: "Produk di katalog", value: products.length, icon: Package },
+    { label: "Kategori aktif", value: new Set(products.map((product) => product.category)).size, icon: Layers3 },
+    { label: "Penambahan terakhir", value: products[0] ? formatDate(products[0].created_at) : "—", icon: CalendarDays },
   ]
 
   return (
@@ -66,8 +63,8 @@ export function DashboardClient({ initialProducts }: { initialProducts: Product[
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="font-heading font-black text-2xl text-navy">Dashboard Produk</h1>
-          <p className="text-sm text-muted-foreground mt-1">Kelola semua produk di katalog Opsi Pintar.</p>
+          <h1 className="admin-page-title">Daftar produk</h1>
+          <p className="text-sm text-muted-foreground mt-1">Kelola rekomendasi dan tautan afiliasi di katalog OpsiPintar.</p>
         </div>
         <Link
           href="/admin/add-product"
@@ -78,12 +75,11 @@ export function DashboardClient({ initialProducts }: { initialProducts: Product[
         </Link>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-3 gap-3 mb-6">
-        {stats.map((s) => (
-          <div key={s.label} className="bg-navy rounded-2xl px-4 py-4 flex flex-col gap-1">
-            <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.4)' }}>{s.label}</p>
-            <p className={`font-heading font-black ${s.small ? "text-base" : "text-2xl"} ${s.color} leading-tight`}>{s.value}</p>
+      <div className="admin-stats">
+        {stats.map(({ label, value, icon: Icon }) => (
+          <div key={label} className="admin-stat">
+            <Icon size={19} aria-hidden="true" />
+            <div><p>{label}</p><strong>{value}</strong></div>
           </div>
         ))}
       </div>
@@ -92,7 +88,7 @@ export function DashboardClient({ initialProducts }: { initialProducts: Product[
       <div className="relative mb-4">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
         <input
-          type="search"
+          type="search" aria-label="Cari produk atau kategori"
           placeholder="Cari produk atau kategori..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -137,6 +133,7 @@ export function DashboardClient({ initialProducts }: { initialProducts: Product[
               <tbody className="divide-y divide-border">
                 {filtered.map((product) => {
                   const imageUrl = sanitizeImageUrl(product.image_url)
+                  const shopee = externalUrl(product.shopee_url)
                   return (
                     <tr key={product.id} className="hover:bg-muted/30 transition-colors group">
                       {/* Product cell */}
@@ -154,7 +151,7 @@ export function DashboardClient({ initialProducts }: { initialProducts: Product[
                           <div className="min-w-0">
                             <p className="font-heading font-semibold text-foreground text-sm line-clamp-1">{product.title}</p>
                             <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1 sm:hidden">
-                              {product.category} · {formatRupiah(product.price)}
+                              {product.category} · {priceFormat.format(product.price)}
                             </p>
                           </div>
                         </div>
@@ -169,7 +166,7 @@ export function DashboardClient({ initialProducts }: { initialProducts: Product[
 
                       {/* Price */}
                       <td className="px-4 py-3 hidden md:table-cell">
-                        <span className="font-heading font-bold text-gold-dark text-sm">{formatRupiah(product.price)}</span>
+                        <span className="font-heading font-bold text-gold-dark text-sm">{priceFormat.format(product.price)}</span>
                       </td>
 
                       {/* Date */}
@@ -181,18 +178,18 @@ export function DashboardClient({ initialProducts }: { initialProducts: Product[
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
                           {/* Shopee link shortcut */}
-                          {product.shopee_url && (
-                            <a href={product.shopee_url} target="_blank" rel="noopener noreferrer"
-                              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all opacity-0 group-hover:opacity-100">
+                          {shopee && (
+                            <a href={shopee} aria-label="Buka produk di Shopee" target="_blank" rel="noopener noreferrer"
+                              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
                               <ExternalLink className="size-3.5" />
                             </a>
                           )}
-                          <Link href={`/admin/edit-product/${product.id}`}
+                          <Link href={`/admin/edit-product/${product.id}`} aria-label="Edit produk"
                             className="p-2 rounded-lg text-muted-foreground hover:text-navy hover:bg-navy/8 transition-all">
                             <Pencil className="size-3.5" />
                           </Link>
                           <button
-                            onClick={() => setConfirmDelete(product)}
+                            onClick={() => setConfirmDelete(product)} aria-label="Hapus produk"
                             className="p-2 rounded-lg text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-all"
                           >
                             <Trash2 className="size-3.5" />

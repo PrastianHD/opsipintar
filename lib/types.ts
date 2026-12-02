@@ -37,3 +37,17 @@ export type Category = (typeof CATEGORIES)[number]
 //   ADD COLUMN IF NOT EXISTS is_featured   boolean DEFAULT false,
 //   ADD COLUMN IF NOT EXISTS review_url    text,
 //   ADD COLUMN IF NOT EXISTS others_url    text;
+const legacyCategories = new Map([
+  ["Opsi Viral", "Viral"],
+  ["Opsi Gadget", "Gadget"],
+  ["Opsi Rumah", "Rumah"],
+])
+
+export function displayCategory(category: string) {
+  return legacyCategories.get(category) ?? category
+}
+
+export function matchingCategories(category: string) {
+  const current = displayCategory(category)
+  return [current, ...[...legacyCategories].filter(([, name]) => name === current).map(([legacy]) => legacy)]
+}

@@ -23,8 +23,11 @@ const UNSPLASH_HOSTS = [
 export function sanitizeImageUrl(url: string | null | undefined): string | null {
   if (!url || url.trim() === "") return null
 
+  if (url.startsWith("/editorial/")) return url
+
   try {
     const parsed = new URL(url)
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null
 
     // Fix Unsplash: remove all existing query params
     // Next.js Image will add ?w=&q= via its own loader

@@ -9,11 +9,18 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const loginUrl = request.nextUrl.clone()
+  loginUrl.pathname = '/admin/login'
+  loginUrl.searchParams.set('redirectTo', pathname)
+  if (!url || !key) return NextResponse.redirect(loginUrl)
+
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url,
+    key,
     {
       cookies: {
         getAll() {
@@ -35,9 +42,6 @@ export async function middleware(request: NextRequest) {
 
   if (!user) {
     // Not logged in → redirect to login
-    const loginUrl = request.nextUrl.clone()
-    loginUrl.pathname = '/admin/login'
-    loginUrl.searchParams.set('redirectTo', pathname)
     return NextResponse.redirect(loginUrl)
   }
 

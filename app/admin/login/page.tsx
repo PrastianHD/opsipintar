@@ -2,7 +2,10 @@
 
 import { useSearchParams, useRouter } from "next/navigation"
 import { Suspense, useState } from "react"
-import { Mail, Lock, ArrowRight, ShieldCheck } from "lucide-react"
+import { Mail, Lock, ArrowRight, ArrowLeft } from "lucide-react"
+import Link from "next/link"
+import Image from "next/image"
+import { Brand } from "@/components/brand"
 import { createClient } from "@/lib/supabase/client"
 
 function LoginFormContent() {
@@ -20,21 +23,21 @@ function LoginFormContent() {
     setIsLoading(true)
     setLocalError("")
 
-    const supabase = createClient()
-    
-    // Proses login ke Supabase
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
-
-    if (error) {
-      setLocalError("Email atau password salah. Silakan coba lagi.")
-      setIsLoading(false)
-    } else {
-      // Jika berhasil, arahkan ke dashboard dan refresh state Next.js
-      router.push("/admin/dashboard")
+    try {
+      const { error } = await createClient().auth.signInWithPassword({ email, password })
+      if (error) {
+        setLocalError("Gagal masuk. Periksa email dan kata sandi, lalu coba lagi.")
+        return
+      }
+      const requested = searchParams.get("redirectTo")
+      const destination = requested && /^\/admin\/(dashboard|add-product|edit-product\/[\w-]+)$/.test(requested)
+        ? requested : "/admin/dashboard"
+      router.replace(destination)
       router.refresh()
+    } catch {
+      setLocalError("Layanan login belum tersedia. Coba lagi nanti.")
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -44,7 +47,7 @@ function LoginFormContent() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       {displayError && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm font-medium flex items-center gap-2">
+        <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm font-medium flex items-center gap-2">
           <div className="size-1.5 rounded-full bg-red-500 shrink-0" />
           {displayError}
         </div>
@@ -52,11 +55,11 @@ function LoginFormContent() {
       
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-sm font-semibold text-navy">Alamat Email</label>
+          <label htmlFor="login-email" className="text-sm font-semibold text-navy">Alamat email</label>
           <div className="relative">
             <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 size-5 text-gray-400" />
             <input 
-              type="email" 
+              id="login-email" autoComplete="username" type="email" 
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -67,11 +70,11 @@ function LoginFormContent() {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-semibold text-navy">Password</label>
+          <label htmlFor="login-password" className="text-sm font-semibold text-navy">Kata sandi</label>
           <div className="relative">
             <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 size-5 text-gray-400" />
             <input 
-              type="password" 
+              id="login-password" autoComplete="current-password" type="password" 
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -87,7 +90,7 @@ function LoginFormContent() {
         disabled={isLoading}
         className="w-full mt-2 bg-navy hover:bg-navy/90 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-70 shadow-md hover:shadow-lg"
       >
-        {isLoading ? "Memproses..." : "Masuk ke Dashboard"}
+        {isLoading ? "Memproses..." : "Masuk"}
         {!isLoading && <ArrowRight className="size-4" />}
       </button>
     </form>
@@ -96,25 +99,20 @@ function LoginFormContent() {
 
 export default function AdminLoginPage() {
   return (
-    <main className="min-h-screen w-full flex items-center justify-center bg-orange-50 p-4">
-      <div className="w-full max-w-md">
-        <div className="flex flex-col items-center justify-center mb-8">
-          <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mb-5 border border-orange-100">
-            <ShieldCheck className="size-8 text-gold" />
-          </div>
-          <h1 className="text-2xl font-extrabold text-navy tracking-tight">Opsi Pintar Admin</h1>
-          <p className="text-gray-500 text-sm mt-1.5">Silakan login untuk mengelola katalog produk</p>
-        </div>
-
-        <div className="bg-white/80 backdrop-blur-md p-8 rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white">
-          <Suspense fallback={<div className="text-sm text-center text-gray-500 py-8 animate-pulse">Memuat form...</div>}>
+    <main className="admin-login">
+      <div className="admin-login-form">
+        <Link href="/" className="brand-link"><Brand /></Link>
+        <div className="admin-login-content">
+          <h1>Masuk admin</h1>
+          <p>Gunakan akun admin untuk mengelola katalog OpsiPintar.</p>
+          <Suspense fallback={<p role="status">Memuat formulir…</p>}>
             <LoginFormContent />
           </Suspense>
+          <Link className="admin-login-back" href="/"><ArrowLeft size={16} aria-hidden="true" /> Kembali ke katalog</Link>
         </div>
-        
-        <p className="text-center text-xs text-gray-400 mt-8 font-medium">
-          &copy; {new Date().getFullYear()} Opsi Pintar. Portal Berbasis Keamanan.
-        </p>
+      </div>
+      <div className="admin-login-visual">
+        <Image src="/editorial/hero.webp" alt="" fill sizes="(max-width: 760px) 0px, 55vw" className="object-cover object-right" />
       </div>
     </main>
   )
