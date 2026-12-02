@@ -256,12 +256,13 @@
 .product-photo-placeholder { height: 100%; display: grid; place-items: center; color: #67806C; }
 .product-badge { position: absolute; top: 9px; left: 9px; padding: 5px 8px; border-radius: 6px; color: var(--ink); background: var(--lime); font-size: 10px; font-weight: 750; }
 .product-open { position: absolute; bottom: 9px; right: 9px; display: grid; place-items: center; width: 32px; height: 32px; background: var(--paper); border-radius: 50%; }
-.product-body { flex: 1; padding: 12px 6px 6px; display: flex; flex-direction: column; }
+.product-body { flex: 1; padding: 16px 8px 8px; display: flex; flex-direction: column; gap: 8px; }
 .product-category { font-size: 11px; font-weight: 750; color: var(--muted-foreground); }
-.product-body h3 { font-size: 16px; line-height: 1.27; letter-spacing: -.017em; font-weight: 800; margin-top: 3px; margin-bottom: auto; overflow-wrap: anywhere; }
+.product-body h3 { font-size: 16px; line-height: 1.5; letter-spacing: -.017em; font-weight: 800; margin: 0 0 auto; overflow-wrap: anywhere; }
 .product-body h3 button { text-align: left; cursor: pointer; }
 .product-body h3 button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.product-price { font-family: Manrope, sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -.035em; margin: 9px 0; }
+.product-code { font-family: Manrope, sans-serif; font-weight: 800; font-size: 22px; line-height: 1.4; letter-spacing: .025em; color: var(--ink); margin: 6px 0; }
+.product-body > .product-shopee, .product-body > .product-secondary { margin-top: 4px; }
 .product-shopee, .product-secondary { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 9px 10px; min-height: 44px; border-radius: 9px; font-size: 13px; font-weight: 750; cursor: pointer; }
 .product-shopee { background: var(--shopee-action); color: #fff; justify-content: start; }
 .product-shopee:hover { background: #9D2D18; }
@@ -280,7 +281,7 @@
 .product-dialog-photo img { object-fit: contain; }
 .product-dialog-body { padding: 45px 24px 24px; min-width: 0; }
 .product-dialog-title[data-slot="dialog-title"] { font-size: clamp(23px, 3.3vw, 32px); margin-top: 5px; line-height: 1.12; font-weight: 800; overflow-wrap: anywhere; letter-spacing: -.045em; }
-.product-dialog .product-price { font-size: 24px; }
+.product-dialog .product-code { font-size: 24px; }
 .product-dialog-description { line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 .product-dialog-actions { display: grid; gap: 7px; margin: 16px 0 12px; }
 .product-dialog-note { font-size: 12px; line-height: 1.5; color: var(--muted-foreground); }
@@ -319,9 +320,9 @@
   .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .catalog-card { padding: 5px; border-radius: 13px; }
   .product-photo { border-radius: 9px; aspect-ratio: 1; }
-  .product-body { padding: 8px 3px 3px; }
+  .product-body { padding: 12px 5px 6px; }
   .product-body h3 { font-size: 14px; }
-  .product-price { font-size: 18px; }
+  .product-code { font-size: 18px; }
   .product-shopee, .product-secondary { font-size: 12px; padding-inline: 6px; gap: 4px; }
   .product-cta-arrow { display: none; }
   .product-badge { top: 5px; left: 5px; padding: 4px 5px; font-size: 9px; }

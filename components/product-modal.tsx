@@ -3,7 +3,6 @@
 import { ArrowUpRight, ShoppingBag, X } from "lucide-react"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { ProductPhoto } from "@/components/product-photo"
-import { priceFormat } from "@/lib/price"
 import { productCode } from "@/lib/product-code"
 import { externalUrl } from "@/lib/catalog-links"
 import { displayCategory, type Product } from "@/lib/types"
@@ -29,18 +28,17 @@ export function ProductModal({
           <ProductPhoto url={product.image_url} title={product.title} sizes="(max-width: 640px) 90vw, 360px" />
         </div>
         <div className="product-dialog-body">
-          {productCode(product.product_number) && <p className="product-category"><strong>{productCode(product.product_number)}</strong></p>}
           <p className="product-category">{displayCategory(product.category)}</p>
           <DialogTitle className="product-dialog-title">{product.title}</DialogTitle>
-          <p className="product-price">{priceFormat.format(product.price)}</p>
+          {productCode(product.product_number) && <p className="product-code" aria-label={`Kode produk ${productCode(product.product_number)}`}>{productCode(product.product_number)}</p>}
           {product.description && <DialogDescription className="product-dialog-description">{product.description}</DialogDescription>}
           <div className="product-dialog-actions">
-            {shopee && <a className="product-shopee" href={shopee} target="_blank" rel="noopener noreferrer sponsored"><ShoppingBag size={18} aria-hidden="true" /> {demo ? "Cari di Shopee" : "Cek di Shopee"} <ArrowUpRight size={16} aria-hidden="true" /></a>}
+            {shopee && <a className="product-shopee" href={shopee} target="_blank" rel="noopener noreferrer sponsored"><ShoppingBag size={18} aria-hidden="true" /> {demo ? "Cari di Shopee" : "Cek harga di Shopee"} <ArrowUpRight size={16} aria-hidden="true" /></a>}
             {links.map(({ label, url, sponsored }) => url && (
               <a className="product-secondary" key={label} href={url} target="_blank" rel={sponsored ? "noopener noreferrer sponsored" : "noopener noreferrer"}>{label} <ArrowUpRight size={16} aria-hidden="true" /></a>
             ))}
           </div>
-          <p className="product-dialog-note">{demo ? "Foto dan harga merupakan contoh." : hasMarketplace ? "Harga dan stok mengikuti marketplace. Tautan belanja dapat menghasilkan komisi untuk OpsiPintar." : "Tautan belanja belum tersedia."}</p>
+          <p className="product-dialog-note">{demo ? "Foto merupakan contoh. Tombol Shopee membuka pencarian produk." : hasMarketplace ? "Harga dan stok mengikuti marketplace. Tautan belanja dapat menghasilkan komisi untuk OpsiPintar." : "Tautan belanja belum tersedia."}</p>
         </div>
       </DialogContent>
     </Dialog>

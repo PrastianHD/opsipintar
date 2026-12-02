@@ -32,7 +32,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           </div>
           <CatalogFilters category={category} search={search} />
           {filtered && <Link className="catalog-clear" href={catalogHref()}><X size={15} aria-hidden="true" /> Hapus filter</Link>}
-          {demo && <p className="catalog-demo" role="status">Mode demo · Foto dan harga adalah contoh. Tombol Shopee membuka pencarian produk.</p>}
+          {demo && <p className="catalog-demo" role="status">Mode demo · Foto adalah contoh. Tombol Shopee membuka pencarian produk.</p>}
           {failed ? (
             <div className="catalog-empty" role="status"><CircleAlert size={29} aria-hidden="true" /><h3>Katalog belum bisa dimuat</h3><p>Muat ulang halaman untuk mencoba lagi.</p></div>
           ) : (
